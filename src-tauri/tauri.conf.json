@@ -46,7 +46,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ1QzRFNjNCNTIyNTdBNUMKUldSY2VpVlNPK2JFUllsMmUwOHFPYnk0NGFDai95dzJ6MkxIazNpeTRHdWZNaFo3bEFES3ZXaVkK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEUxNUU4QzM4NUNBNEJEOUEKUldTYXZhUmNPSXhlNFFYWk52RW5LMVRZL0ZMdnVVc0VuN1lIejRWQXAwaDhYWHpTai9STkFrUXoK",
       "endpoints": [
         "https://github.com/Gadoo916/Game-Launcher/releases/latest/download/latest.json"
       ],
