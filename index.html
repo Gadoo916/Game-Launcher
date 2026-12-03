@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game Launcher</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="titlebar" data-tauri-drag-region>
+        <div class="titlebar__brand" data-tauri-drag-region>
+          <span class="titlebar__logo">GL</span>
+          <span class="titlebar__name">Game Launcher</span>
+        </div>
+        <div class="titlebar__controls">
+          <button id="win-min" class="win-btn" type="button" aria-label="Minimize">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 5h8" /></svg>
+          </button>
+          <button id="win-max" class="win-btn" type="button" aria-label="Maximize">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1.5" width="7" height="7" rx="1" /></svg>
+          </button>
+          <button id="win-close" class="win-btn win-btn--close" type="button" aria-label="Close">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="stage" class="stage">
+        <div id="hero-backdrop" class="stage__backdrop" aria-hidden="true">
+          <div class="stage__backdrop-layer"></div>
+          <div class="stage__backdrop-layer"></div>
+        </div>
+        <div class="stage__scrim" aria-hidden="true"></div>
+
+        <nav class="nav">
+          <div class="nav__links">
+            <button class="nav__step" type="button" data-nav-step="-1" aria-label="Previous page, Q"><kbd>Q</kbd></button>
+            <button class="nav__item" type="button" data-view="favorite">Favorite</button>
+            <button class="nav__item nav__item--active" type="button" data-view="library">Library</button>
+            <button class="nav__item" type="button" data-view="clips">Clips</button>
+            <button class="nav__item" type="button" data-view="settings">Settings</button>
+            <button class="nav__step" type="button" data-nav-step="1" aria-label="Next page, E"><kbd>E</kbd></button>
+          </div>
+          <div class="nav__tools">
+            <span id="scan-status" class="scan-status" hidden>
+              <span class="scan-status__spinner" aria-hidden="true"></span>
+              <span id="scan-status-text">Scanning...</span>
+            </span>
+
+            <div id="search-wrap" class="search">
+              <button id="search-toggle" class="search__toggle" type="button" aria-label="Search games" aria-expanded="false">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <circle cx="7" cy="7" r="4.5" />
+                  <path d="M10.5 10.5L14 14" />
+                </svg>
+              </button>
+              <input id="search" class="search__input" type="search" placeholder="Search games" aria-label="Search games" />
+            </div>
+
+            <button id="sort" class="tool-btn tool-btn--sort" type="button" aria-label="Sort games by name">
+              <span id="sort-label">A–Z</span>
+              <svg viewBox="0 0 10 6" aria-hidden="true">
+                <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3" />
+              </svg>
+            </button>
+
+            <button id="btn-add" class="tool-btn tool-btn--add" type="button" aria-label="Add game">+</button>
+          </div>
+        </nav>
+
+        <!-- Library / Favorites view -->
+        <div id="view-library" class="view view--library">
+          <section id="hero" class="hero">
+            <div class="hero__inner">
+              <div class="hero__heading">
+                <h1 id="hero-title" class="hero__title">—</h1>
+                <span id="hero-version" class="hero__version"></span>
+                <span id="hero-status" class="status-chip" hidden>
+                  <span class="status-chip__dot" aria-hidden="true"></span>
+                  <span id="hero-status-text">Running</span>
+                </span>
+              </div>
+              <p id="hero-desc" class="hero__desc"></p>
+              <div class="hero__actions">
+                <button id="hero-play" class="play-btn" type="button">
+                  <span id="hero-play-spinner" class="play-btn__spinner" aria-hidden="true" hidden></span>
+                  <span id="hero-play-label">Play</span>
+                </button>
+                <button id="hero-fav" class="glass-btn" type="button" aria-label="Toggle favorite" aria-pressed="false">
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M10 16.5s-6.2-3.6-8-7.2C.9 6.7 2.3 4 5.1 4c1.9 0 3.2 1 4.9 3 1.7-2 3-3 4.9-3 2.8 0 4.2 2.7 3.1 5.3-1.8 3.6-8 7.2-8 7.2z" />
+                  </svg>
+                </button>
+                <div class="menu-wrap">
+                  <button id="hero-menu-btn" class="glass-btn" type="button" aria-label="More actions" aria-expanded="false" aria-haspopup="menu">
+                    <svg viewBox="0 0 4 18" aria-hidden="true">
+                      <circle cx="2" cy="2" r="1.6" />
+                      <circle cx="2" cy="9" r="1.6" />
+                      <circle cx="2" cy="16" r="1.6" />
+                    </svg>
+                  </button>
+                  <div id="hero-menu" class="menu" role="menu" hidden>
+                    <button id="hero-edit" class="menu__item" type="button" role="menuitem">Edit game</button>
+                    <button id="hero-delete" class="menu__item menu__item--danger" type="button" role="menuitem">Delete game</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="shelf">
+            <div id="rail" class="rail" tabindex="0" role="listbox" aria-label="Game library"></div>
+            <div id="empty" class="empty" hidden>
+              <p class="empty__title">No games yet</p>
+              <p class="empty__desc">Add your first game or scan for installed games.</p>
+              <button id="btn-add-empty" class="btn btn--primary" type="button">+ Add game</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Medal clips -->
+        <div id="view-clips" class="view view--clips" hidden>
+          <section id="clips-section" class="clips-section">
+            <div class="clips-section__header">
+              <div>
+                <h1 class="clips-section__title">Clips</h1>
+                <p id="clips-folder-path" class="clips-section__path"></p>
+              </div>
+              <div class="clips-section__actions">
+                <button id="btn-refresh-clips" class="btn btn--ghost" type="button">Refresh clips</button>
+                <button id="btn-medal-folder" class="btn btn--ghost" type="button">Choose Medal folder</button>
+              </div>
+            </div>
+            <div id="clips-groups" class="clips-groups"></div>
+            <p id="clips-empty" class="clips-empty" hidden></p>
+          </section>
+        </div>
+
+        <!-- Settings view -->
+        <div id="view-settings" class="view view--settings" hidden>
+          <div class="settings">
+            <h1 class="settings__heading">Settings</h1>
+
+            <section class="panel">
+              <h2 class="panel__title">App updates</h2>
+              <p class="panel__desc">Check for a newer Game Launcher version and install it securely.</p>
+              <div class="panel__actions">
+                <button id="btn-check-updates" class="btn btn--primary" type="button">Check for updates</button>
+                <span id="update-status" class="panel__desc" role="status" aria-live="polite"></span>
+              </div>
+            </section>
+
+            <section class="panel">
+              <h2 class="panel__title">Game folders</h2>
+              <p class="panel__desc">Folders scanned for .exe files. Each folder and its direct subfolders are scanned.</p>
+              <div class="panel__actions">
+                <button id="btn-add-folder" class="btn btn--primary" type="button">+ Add game folder</button>
+                <button id="btn-scan-folders" class="btn btn--ghost" type="button">Scan folders</button>
+              </div>
+              <div id="folder-list" class="folder-list"></div>
+            </section>
+
+            <section class="panel">
+              <h2 class="panel__title">Library</h2>
+              <p class="panel__desc">Scan installed Steam and Epic games, and fill in missing artwork, hero images and descriptions.</p>
+              <div class="panel__actions">
+                <button id="btn-scan" class="btn btn--primary" type="button">Scan for games</button>
+                <button id="btn-refresh-covers" class="btn btn--ghost" type="button">Refresh metadata</button>
+              </div>
+            </section>
+
+            <section class="panel">
+              <h2 class="panel__title">Steam accounts</h2>
+              <p class="panel__desc">
+                Switch between Steam accounts saved on this PC. Passwords and Steam Guard stay inside
+                Steam — the launcher only starts the sign-in, and it never closes a running game.
+              </p>
+              <p id="steam-account-note" class="panel__note" hidden></p>
+              <div id="steam-account-list" class="folder-list"></div>
+            </section>
+
+            <section class="panel">
+              <h2 class="panel__title">Storage</h2>
+              <p class="panel__desc">
+                The library, covers and hero images are stored locally in
+                <span class="mono">%APPDATA%\com.hisha.gameluncher</span>. Nothing is uploaded.
+              </p>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <aside id="control-hints" class="control-hints" aria-label="Keyboard controls" aria-live="polite"></aside>
+    </div>
+
+    <div id="clip-player-overlay" class="clip-player-overlay" hidden>
+      <section class="clip-player" role="dialog" aria-modal="true" aria-labelledby="clip-player-title">
+        <header class="clip-player__header">
+          <h2 id="clip-player-title" class="clip-player__title"></h2>
+          <button id="clip-player-close" class="clip-player__close" type="button" aria-label="Close video">&times;</button>
+        </header>
+        <video id="clip-player-video" class="clip-player__video" controls playsinline></video>
+      </section>
+    </div>
+
+    <!-- Add/Edit game modal -->
+    <div id="modal" class="modal-overlay" hidden>
+      <div class="modal">
+        <div class="modal__header">
+          <h2 id="modal-title" class="modal__title">Add game</h2>
+          <button id="modal-close" class="btn btn--icon" aria-label="Close">&times;</button>
+        </div>
+        <form id="game-form" class="modal__body">
+          <div class="field">
+            <label class="label" for="f-name">Name</label>
+            <input id="f-name" class="input" type="text" required placeholder="Game name" />
+          </div>
+          <div class="field">
+            <label class="label">Cover image</label>
+            <div class="cover-picker">
+              <div id="cover-preview" class="cover-preview"></div>
+              <div class="cover-actions">
+                <button type="button" id="btn-pick-cover" class="btn btn--ghost">Choose image</button>
+                <button type="button" id="btn-clear-cover" class="btn btn--ghost">Clear</button>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label class="label" for="f-source">Launch via</label>
+            <select id="f-source" class="select">
+              <option value="direct">Direct (executable)</option>
+              <option value="steam">Steam</option>
+              <option value="epic">Epic Games</option>
+            </select>
+          </div>
+          <div id="fields-direct" class="launch-fields">
+            <div class="field">
+              <label class="label">Executable</label>
+              <div class="row-inline">
+                <input id="f-exe" class="input" type="text" placeholder="C:\...\game.exe" />
+                <button type="button" id="btn-pick-exe" class="btn btn--ghost">Browse</button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label" for="f-args">Launch arguments (optional)</label>
+              <input id="f-args" class="input" type="text" placeholder="--fullscreen" />
+            </div>
+          </div>
+          <div id="fields-steam" class="launch-fields" hidden>
+            <div class="field">
+              <label class="label" for="f-steam">Steam App ID</label>
+              <input id="f-steam" class="input" type="text" placeholder="730" />
+            </div>
+          </div>
+          <div id="fields-epic" class="launch-fields" hidden>
+            <div class="field">
+              <label class="label" for="f-epic">Epic app name</label>
+              <input id="f-epic" class="input" type="text" placeholder="Fortnite" />
+            </div>
+          </div>
+        </form>
+        <div class="modal__footer">
+          <button type="button" id="modal-cancel" class="btn btn--ghost">Cancel</button>
+          <button type="submit" form="game-form" class="btn btn--primary" id="btn-save">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Executable picker modal -->
+    <div id="exe-modal" class="modal-overlay" hidden>
+      <div class="modal">
+        <div class="modal__header">
+          <h2 class="modal__title">Select executables</h2>
+          <button id="exe-modal-close" class="btn btn--icon" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal__body">
+          <p class="modal__desc">Multiple executables found. Select which to add as games.</p>
+          <div id="exe-list" class="exe-list"></div>
+        </div>
+        <div class="modal__footer">
+          <button type="button" id="exe-cancel" class="btn btn--ghost">Cancel</button>
+          <button type="button" id="exe-confirm" class="btn btn--primary">Add selected</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+  </body>
+</html>
